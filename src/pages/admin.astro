@@ -3,53 +3,31 @@ import MainLayout from '../layouts/MainLayout.astro';
 import Navigation from '../components/Navigation.astro';
 ---
 
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// Simple password protection
+const isDev = import.meta.env.DEV;
+const hasAccess = isDev || (typeof window !== 'undefined' && sessionStorage.getItem('admin_access') === 'granted');
+---
+
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+---
+
 <MainLayout title="Admin Dashboard - Content Management">
     <Navigation activeTab="admin" />
 
     <main class="container">
-        <section class="admin-section">
-            <h1>Admin Dashboard</h1>
-            <p>Manage your website content here.</p>
-
-            <div class="admin-tabs">
-                <button class="tab-btn active" onclick="showTab('blog')">Blog Posts</button>
-                <button class="tab-btn" onclick="showTab('projects')">Projects</button>
-                <button class="tab-btn" onclick="showTab('books')">Books</button>
-                <button class="tab-btn" onclick="showTab('photos')">Photos</button>
-            </div>
-
-            <div id="blog-tab" class="tab-content active">
-                <h2>Manage Blog Posts</h2>
-                <button class="btn-primary" onclick="addNewBlogPost()">Add New Blog Post</button>
-                <div id="blog-posts-list">
-                    <!-- Blog posts will be loaded here -->
-                </div>
-            </div>
-
-            <div id="projects-tab" class="tab-content">
-                <h2>Manage Projects</h2>
-                <button class="btn-primary" onclick="addNewProject()">Add New Project</button>
-                <div id="projects-list">
-                    <!-- Projects will be loaded here -->
-                </div>
-            </div>
-
-            <div id="books-tab" class="tab-content">
-                <h2>Manage Books</h2>
-                <button class="btn-primary" onclick="addNewBook()">Add New Book</button>
-                <div id="books-list">
-                    <!-- Books will be loaded here -->
-                </div>
-            </div>
-
-            <div id="photos-tab" class="tab-content">
-                <h2>Manage Photos</h2>
-                <button class="btn-primary" onclick="addNewPhoto()">Add New Photo</button>
-                <div id="photos-list">
-                    <!-- Photos will be loaded here -->
-                </div>
-            </div>
-        </section>
+        <div id="admin-content">
+            <section class="login-section">
+                <h1>Admin Access Required</h1>
+                <p>This area is restricted to website administrators only.</p>
+                <button class="btn-primary" onclick="checkPassword()">Enter Password</button>
+            </section>
+        </div>
     </main>
 </MainLayout>
 
@@ -101,9 +79,84 @@ import Navigation from '../components/Navigation.astro';
 .btn-primary:hover {
     opacity: 0.9;
 }
+
+.login-section {
+    padding: 4rem 0;
+    text-align: center;
+}
+
+.login-section h1 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.login-section p {
+    margin-bottom: 2rem;
+    color: #666;
+}
 </style>
 
 <script>
+function checkPassword() {
+    const password = prompt('Enter admin password:');
+    // Simple password check - in production, use proper authentication
+    if (password === 'admin123') {
+        sessionStorage.setItem('admin_access', 'granted');
+        showAdminDashboard();
+    } else {
+        alert('Incorrect password');
+    }
+}
+
+function showAdminDashboard() {
+    const content = document.getElementById('admin-content');
+    content.innerHTML = `
+        <section class="admin-section">
+            <h1>Admin Dashboard</h1>
+            <p>Manage your website content here.</p>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="showTab('blog')">Blog Posts</button>
+                <button class="tab-btn" onclick="showTab('projects')">Projects</button>
+                <button class="tab-btn" onclick="showTab('books')">Books</button>
+                <button class="tab-btn" onclick="showTab('photos')">Photos</button>
+            </div>
+
+            <div id="blog-tab" class="tab-content active">
+                <h2>Manage Blog Posts</h2>
+                <button class="btn-primary" onclick="addNewBlogPost()">Add New Blog Post</button>
+                <div id="blog-posts-list">
+                    <!-- Blog posts will be loaded here -->
+                </div>
+            </div>
+
+            <div id="projects-tab" class="tab-content">
+                <h2>Manage Projects</h2>
+                <button class="btn-primary" onclick="addNewProject()">Add New Project</button>
+                <div id="projects-list">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </div>
+
+            <div id="books-tab" class="tab-content">
+                <h2>Manage Books</h2>
+                <button class="btn-primary" onclick="addNewBook()">Add New Book</button>
+                <div id="books-list">
+                    <!-- Books will be loaded here -->
+                </div>
+            </div>
+
+            <div id="photos-tab" class="tab-content">
+                <h2>Manage Photos</h2>
+                <button class="btn-primary" onclick="addNewPhoto()">Add New Photo</button>
+                <div id="photos-list">
+                    <!-- Photos will be loaded here -->
+                </div>
+            </div>
+        </section>
+    `;
+}
+
 function showTab(tabName) {
     // Hide all tabs
     document.querySelectorAll('.tab-content').forEach(tab => {
@@ -197,9 +250,10 @@ function addNewPhoto() {
     }
 }
 
-// Load existing content on page load
+// Check if already logged in on page load
 document.addEventListener('DOMContentLoaded', function() {
-    // This would normally fetch from an API, but for now it's static
-    console.log('Admin dashboard loaded');
+    if (sessionStorage.getItem('admin_access') === 'granted') {
+        showAdminDashboard();
+    }
 });
 </script>
