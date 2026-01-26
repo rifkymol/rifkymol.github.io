@@ -1,0 +1,58 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import BookCard from '../components/BookCard.astro';
+import { books } from '../data/content';
+---
+
+<MainLayout title="Reading List - Rifky Maulana">
+    <Navigation activeTab="reading" />
+    
+    <main class="container">
+        <section class="tab-content active">
+            <h2>Reading List</h2>
+            <p class="section-intro">Books I have read and ones on my list. Rate is from 1 to 5</p>
+            
+            <div class="reading-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="reading">Currently Reading</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="want">Want to Read</button>
+            </div>
+            
+            <div id="books-grid" class="books-grid">
+                {books.map(book => (
+                    <BookCard {...book} />
+                ))}
+            </div>
+        </section>
+    </main>
+    
+    <Footer />
+</MainLayout>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const bookCards = document.querySelectorAll('.book-card');
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                bookCards.forEach(card => {
+                    const status = card.dataset.status;
+                    if (filter === 'all' || status === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+</script>

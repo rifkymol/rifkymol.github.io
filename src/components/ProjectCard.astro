@@ -1,0 +1,44 @@
+---
+interface Props {
+    id: string;
+    title: string;
+    description: string;
+    thumbnail: string;
+    tags?: string[];
+    link?: string;
+    github?: string;
+}
+
+const { id, title, description, thumbnail, tags = [], link, github } = Astro.props;
+
+function getThumbnailStyle(thumbnail: string): string {
+    if (!thumbnail) {
+        return 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+    }
+    if (thumbnail.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i) || 
+        thumbnail.startsWith('blog/') || 
+        thumbnail.startsWith('projects/') || 
+        thumbnail.startsWith('books/') || 
+        thumbnail.startsWith('hobbies/')) {
+        return "background-image: url('/" + thumbnail + "');";
+    }
+    return "background: " + thumbnail + ";";
+}
+---
+
+<div class="project-card" data-id={id}>
+    <div class="project-thumbnail" style={getThumbnailStyle(thumbnail)}></div>
+    <div class="project-card-content">
+        <h3>{title}</h3>
+        <p>{description}</p>
+        {tags.length > 0 && (
+            <div class="tech-stack">
+                {tags.map(tag => <span class="tech-tag">{tag}</span>)}
+            </div>
+        )}
+        <div class="project-links">
+            {link && <a href={link} target="_blank" class="project-link">View Project &rarr;</a>}
+            {github && <a href={github} target="_blank" class="project-link">GitHub</a>}
+        </div>
+    </div>
+</div>

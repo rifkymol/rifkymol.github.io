@@ -1,0 +1,61 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import { blogPosts } from '../../data/content';
+
+export function getStaticPaths() {
+    return blogPosts.map(post => ({
+        params: { slug: post.slug },
+        props: { post }
+    }));
+}
+
+const { post } = Astro.props;
+
+function formatDate(dateStr: string): string {
+    return new Date(dateStr).toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    });
+}
+
+const pageTitle = post.title + " - Rifky Maulana";
+---
+
+<MainLayout title={pageTitle}>
+    <Navigation activeTab="blog" />
+    
+    <main class="container">
+        <section class="tab-content active">
+            <a href="/blog" class="back-btn">&larr; Back to Blog</a>
+            
+            <article>
+                <header class="post-header">
+                    <p class="post-date">{formatDate(post.date)}</p>
+                    <h1>{post.title}</h1>
+                </header>
+                
+                <div class="post-content">
+                    <p>Content for this blog post will be loaded here.</p>
+                    <p>This is a placeholder for: {post.slug}</p>
+                </div>
+            </article>
+        </section>
+    </main>
+    
+    <Footer />
+</MainLayout>
+
+<style>
+    .back-btn {
+        display: inline-block;
+        margin-bottom: 2rem;
+        color: #666;
+        text-decoration: none;
+    }
+    .back-btn:hover {
+        color: #000;
+    }
+</style>

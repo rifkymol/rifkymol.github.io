@@ -1,0 +1,26 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { blogPosts } from '../../data/content';
+
+const sortedPosts = blogPosts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+---
+
+<MainLayout title="Blog - Rifky Maulana">
+    <Navigation activeTab="blog" />
+
+    <main class="container">
+        <section class="tab-content active">
+            <h2>Blog</h2>
+            <div class="blog-grid">
+                {sortedPosts.map(post => (
+                    <BlogCard {...post} />
+                ))}
+            </div>
+        </section>
+    </main>
+
+    <Footer />
+</MainLayout>

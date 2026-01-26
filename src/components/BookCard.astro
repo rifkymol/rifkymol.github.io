@@ -1,0 +1,56 @@
+---
+interface Props {
+    id: string;
+    title: string;
+    author: string;
+    status: 'reading' | 'completed' | 'want';
+    thumbnail: string;
+    note?: string;
+    rating?: number;
+}
+
+const { id, title, author, status, thumbnail, note, rating } = Astro.props;
+
+function getThumbnailStyle(thumbnail: string): string {
+    if (!thumbnail) {
+        return 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+    }
+    if (thumbnail.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i) || 
+        thumbnail.startsWith('blog/') || 
+        thumbnail.startsWith('projects/') || 
+        thumbnail.startsWith('books/') || 
+        thumbnail.startsWith('hobbies/')) {
+        return "background-image: url('/" + thumbnail + "');";
+    }
+    return "background: " + thumbnail + ";";
+}
+
+const statusLabels: Record<string, string> = {
+    reading: 'Currently Reading',
+    completed: 'Completed',
+    want: 'Want to Read'
+};
+
+function renderStars(rating: number): string {
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 >= 0.5;
+    let stars = '';
+    for (let i = 0; i < fullStars; i++) stars += '';
+    if (halfStar) stars += '';
+    return stars + " (" + rating + "/5)";
+}
+
+const cardClass = "book-card " + status;
+const tagClass = "book-status-tag " + status;
+---
+
+<div class={cardClass} data-id={id} data-status={status}>
+    <div class="book-thumbnail" style={getThumbnailStyle(thumbnail)}></div>
+    <div class="book-card-content">
+        <span class={tagClass}>{statusLabels[status]}</span>
+        <h3>{title}</h3>
+        <p class="book-author">by {author}</p>
+        {rating && <p class="book-rating">{renderStars(rating)}</p>}
+        {note && <p class="book-note">"{note}"</p>}
+    </div>
+</div>

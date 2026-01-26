@@ -1,0 +1,35 @@
+﻿---
+interface Props {
+  activeTab?: string;
+}
+
+const { activeTab = 'home' } = Astro.props;
+
+const tabs = [
+    { id: 'home', label: 'Home', href: '/' },
+    { id: 'projects', label: 'Projects', href: '/projects' },
+    { id: 'blog', label: 'Blog', href: '/blog' },
+    { id: 'reading', label: 'Reading', href: '/reading' },
+    { id: 'photography', label: 'Photography', href: '/photography' },
+    { id: 'about', label: 'About', href: '/about' },
+];
+---
+
+<nav class="nav-container">
+    <div class="nav-tabs">
+        {tabs.map(tab => (
+            <a 
+                class:list={['tab-btn', { active: activeTab === tab.id }]}
+                href={tab.href}
+            >
+                {tab.label}
+            </a>
+        ))}
+    </div>
+</nav>
+
+<style>
+    .tab-btn {
+        text-decoration: none;
+    }
+</style>

@@ -1,0 +1,40 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<MainLayout title="About - Rifky Maulana">
+    <Navigation activeTab="about" />
+    
+    <main class="container">
+        <section class="tab-content active">
+            <h2>About Me</h2>
+            <p class="about-text">
+                Hi! I am a passionate developer who loves building things for the web. 
+                I focus on creating clean, efficient solutions that make a difference.<br>
+                Currently working with modern technologies and always eager to learn something new.<br>
+                You can find me on these platforms:
+            </p>
+            <div class="social-links">
+                <div class="icon-text-container">
+                    <a href="https://github.com/rifkymol" target="_blank">
+                        <i class="fa fa-github icon" style="font-size:24px"></i><br>GitHub
+                    </a>
+                </div>
+                <div class="icon-text-container">
+                    <a href="https://linkedin.com/in/rifky-maulana-4b67b174/" target="_blank">
+                        <i class="fa fa-linkedin icon" style="font-size:24px"></i><br>LinkedIn
+                    </a>
+                </div>
+                <div class="icon-text-container">
+                    <a href="mailto:rifkymaulana123@gmail.com">
+                        <i class="fa fa-envelope icon" style="font-size:24px"></i><br>Email
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <Footer />
+</MainLayout>

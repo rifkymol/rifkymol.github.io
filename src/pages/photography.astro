@@ -1,0 +1,87 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { gallery } from '../data/content';
+---
+
+<MainLayout title="Photography - Rifky Maulana">
+    <Navigation activeTab="photography" />
+    
+    <main class="container">
+        <section class="tab-content active">
+            <h2>Photography</h2>
+            <p class="section-intro">Street and landscape shots. Always looking for the perfect lighting.</p>
+            
+            <div class="gallery-masonry">
+                {gallery.map((photo, index) => (
+                    <div class="gallery-item" data-index={index}>
+                        <img src={"/" + photo.src} alt={photo.caption || 'Photo'} loading="lazy" />
+                    </div>
+                ))}
+            </div>
+        </section>
+    </main>
+    
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <button class="lightbox-close">&times;</button>
+        <button class="lightbox-nav lightbox-prev">&lsaquo;</button>
+        <button class="lightbox-nav lightbox-next">&rsaquo;</button>
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="">
+            <div class="lightbox-info">
+                <p id="lightbox-caption"></p>
+            </div>
+        </div>
+    </div>
+    
+    <Footer />
+</MainLayout>
+
+<script define:vars={{ gallery }}>
+    document.addEventListener('DOMContentLoaded', () => {
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        let currentIndex = 0;
+        
+        function openLightbox(index) {
+            currentIndex = index;
+            const photo = gallery[index];
+            lightboxImg.src = '/' + photo.src;
+            lightboxCaption.textContent = photo.caption || '';
+            lightbox.style.display = 'flex';
+        }
+        
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+        }
+        
+        function navigate(direction) {
+            currentIndex = (currentIndex + direction + gallery.length) % gallery.length;
+            openLightbox(currentIndex);
+        }
+        
+        galleryItems.forEach((item, index) => {
+            item.addEventListener('click', () => openLightbox(index));
+        });
+        
+        document.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+        document.querySelector('.lightbox-prev').addEventListener('click', () => navigate(-1));
+        document.querySelector('.lightbox-next').addEventListener('click', () => navigate(1));
+        
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') navigate(-1);
+                if (e.key === 'ArrowRight') navigate(1);
+            }
+        });
+    });
+</script>

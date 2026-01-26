@@ -1,0 +1,72 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import BlogCard from '../components/BlogCard.astro';
+import { projects, blogPosts, gallery } from '../data/content';
+
+const recentProjects = projects.slice(0, 3);
+const recentPosts = blogPosts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3);
+const recentPhotos = gallery.slice(0, 6);
+---
+
+<MainLayout title="Rifky Maulana - Web Developer">
+    <Navigation activeTab="home" />
+
+    <main class="container">
+        <section id="home" class="tab-content active">
+            <div class="hero">
+                <h1 class="name">Rifky Maulana</h1>
+                <p class="tagline">
+                    is currently a Tifosi, a supporter of Manchester United<br>
+                    and accidentally become a software engineer who try to be a
+                    <span class="emphasis-creative">(Creative) </span> Problem Solver.<br>
+                    I'd also want to be a consistent reader and writer (hence why this blog is created)<br>
+                    I love to cook and playing games (mostly dota) in my free time
+                    <span class="emphasis-fun">(if i have any)</span>
+                </p>
+            </div>
+
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>Recent Projects</h2>
+                    <a href="/projects" class="view-all">View All &rarr;</a>
+                </div>
+                <div class="projects-grid">
+                    {recentProjects.map(project => (
+                        <ProjectCard {...project} />
+                    ))}
+                </div>
+            </section>
+
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>Latest Blog Posts</h2>
+                    <a href="/blog" class="view-all">View All &rarr;</a>
+                </div>
+                <div class="blog-grid">
+                    {recentPosts.map(post => (
+                        <BlogCard {...post} />
+                    ))}
+                </div>
+            </section>
+
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>Photography</h2>
+                    <a href="/photography" class="view-all">View All &rarr;</a>
+                </div>
+                <div class="gallery-preview">
+                    {recentPhotos.map(photo => (
+                        <div class="gallery-preview-item">
+                            <img src={"/" + photo.src} alt={photo.caption || 'Photo'} loading="lazy" />
+                        </div>
+                    ))}
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <Footer />
+</MainLayout>
