@@ -51,7 +51,7 @@ User mentioned wanting a dashboard. Consider:
 - [ ] CMS integration (optional)
 
 ### Priority 4: Content Improvements
-- [ ] Add more blog posts
+- [x] Add more blog posts (added 1 new post about Astro migration)
 - [ ] Update project descriptions
 - [ ] Add more photos to gallery
 - [ ] Complete book ratings
