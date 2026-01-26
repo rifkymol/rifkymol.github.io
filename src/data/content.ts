@@ -38,6 +38,14 @@ export const projects = [
 // Blog posts data
 export const blogPosts = [
     {
+        id: 'building-with-astro',
+        title: 'Building Personal Website with Astro',
+        date: '2026-01-26',
+        excerpt: 'Journey of migrating my personal website from HTML/CSS/JS to Astro framework, including challenges and learnings.',
+        thumbnail: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        slug: 'building-with-astro'
+    },
+    {
         id: 'first-blog-post',
         title: 'My First Blog Post',
         date: '2026-01-07',
