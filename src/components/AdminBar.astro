@@ -1,0 +1,136 @@
+---
+// Admin Sidebar - Collapsible with toggle
+---
+
+<!-- Toggle Button (always visible when logged in) -->
+<button id="sidebar-toggle" style="display: none; position: fixed; top: 16px; left: 16px; z-index: 10000; width: 40px; height: 40px; background: #1f2937; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 20px;">☰</button>
+
+<div id="admin-sidebar" style="display: none; position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #1f2937; color: white; font-family: system-ui, sans-serif; font-size: 14px; z-index: 9999; padding: 24px 0; overflow-y: auto; transition: transform 0.3s ease;">
+    
+    <!-- Close button -->
+    <button id="sidebar-close" style="position: absolute; top: 16px; right: 16px; background: none; border: none; color: #9ca3af; font-size: 20px; cursor: pointer;">×</button>
+    
+    <!-- Logo -->
+    <div style="padding: 0 20px 24px 20px; border-bottom: 1px solid #374151; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold;">A</div>
+            <span style="font-weight: 700; font-size: 16px;">Admin</span>
+        </div>
+        <div style="margin-top: 8px; color: #4ade80; font-size: 12px;">● Active</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="admin-nav" style="display: flex; flex-direction: column; gap: 4px; padding: 0 12px;">
+        <a href="/admin" data-page="dashboard" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Dashboard</a>
+        <a href="/admin/blog" data-page="blog" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Blog</a>
+        <a href="/admin/projects" data-page="projects" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Projects</a>
+        <a href="/admin/books" data-page="books" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Books</a>
+        <a href="/admin/photos" data-page="photos" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Photos</a>
+    </nav>
+
+    <!-- Divider -->
+    <div style="border-top: 1px solid #374151; margin: 16px 20px;"></div>
+
+    <!-- Settings Section -->
+    <div style="padding: 0 12px; margin-bottom: 8px;">
+        <span style="color: #6b7280; font-size: 11px; text-transform: uppercase; padding: 0 12px;">Settings</span>
+    </div>
+    <nav style="display: flex; flex-direction: column; gap: 4px; padding: 0 12px;">
+        <a href="/admin/profile" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Edit Profile</a>
+        <a href="/admin/migrate" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">Migrate Content</a>
+        <a href="/" style="color: #9ca3af; text-decoration: none; padding: 10px 12px; border-radius: 6px; display: block;">← Back to Site</a>
+    </nav>
+
+    <!-- User Section (bottom) -->
+    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 20px; border-top: 1px solid #374151; background: #1f2937;">
+        <div id="admin-email" style="color: #9ca3af; font-size: 13px; margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+        <form action="/admin/logout" method="POST" style="margin: 0;">
+            <button type="submit" style="width: 100%; background: #ef4444; color: white; border: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">Logout</button>
+        </form>
+    </div>
+</div>
+
+<!-- Push content when sidebar is visible -->
+<style>
+    body.admin-mode {
+        margin-left: 220px !important;
+        transition: margin-left 0.3s ease;
+    }
+    body.admin-mode.sidebar-closed {
+        margin-left: 0 !important;
+    }
+    body.admin-mode.sidebar-closed #admin-sidebar {
+        transform: translateX(-100%);
+    }
+    body.admin-mode.sidebar-closed #sidebar-toggle {
+        left: 16px !important;
+    }
+    @media (max-width: 768px) {
+        body.admin-mode {
+            margin-left: 0 !important;
+        }
+        #admin-sidebar {
+            transform: translateX(-100%);
+        }
+        body.admin-mode:not(.sidebar-closed) #admin-sidebar {
+            transform: translateX(0);
+        }
+    }
+</style>
+
+<script>
+    (function() {
+        var sidebar = document.getElementById('admin-sidebar');
+        var toggle = document.getElementById('sidebar-toggle');
+        var closeBtn = document.getElementById('sidebar-close');
+        var emailSpan = document.getElementById('admin-email');
+        var token = localStorage.getItem('auth-token');
+        var email = localStorage.getItem('user-email');
+        var sidebarState = localStorage.getItem('sidebar-state') || 'open';
+        var isAdminPage = window.location.pathname.startsWith('/admin');
+        
+        // Show sidebar if logged in OR if on admin page
+        if ((token || isAdminPage) && sidebar && toggle) {
+            sidebar.style.display = 'block';
+            toggle.style.display = 'block';
+            document.body.classList.add('admin-mode');
+            
+            // Restore sidebar state
+            if (sidebarState === 'closed') {
+                document.body.classList.add('sidebar-closed');
+            }
+            
+            if (email && emailSpan) {
+                emailSpan.textContent = email;
+            }
+            
+            // Toggle sidebar
+            toggle.onclick = function() {
+                document.body.classList.toggle('sidebar-closed');
+                localStorage.setItem('sidebar-state', document.body.classList.contains('sidebar-closed') ? 'closed' : 'open');
+            };
+            
+            closeBtn.onclick = function() {
+                document.body.classList.add('sidebar-closed');
+                localStorage.setItem('sidebar-state', 'closed');
+            };
+            
+            // Highlight active section
+            var path = window.location.pathname;
+            var links = document.querySelectorAll('#admin-nav a');
+            for (var i = 0; i < links.length; i++) {
+                var href = links[i].getAttribute('href');
+                var page = links[i].getAttribute('data-page');
+                
+                // Match exact for dashboard, prefix for others
+                if (page === 'dashboard' && path === '/admin') {
+                    links[i].style.background = '#667eea';
+                    links[i].style.color = '#fff';
+                } else if (page !== 'dashboard' && href !== '/admin' && path.indexOf(href) === 0) {
+                    links[i].style.background = '#667eea';
+                    links[i].style.color = '#fff';
+                }
+            }
+        }
+    })();
+</script>

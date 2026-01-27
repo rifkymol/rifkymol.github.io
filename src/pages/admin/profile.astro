@@ -1,0 +1,285 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import AuthGuard from '../../components/AuthGuard.astro';
+import { supabase } from '../../lib/supabase';
+
+export const prerender = false;
+
+let message = '';
+let error = '';
+
+if (Astro.request.method === 'POST') {
+    const data = await Astro.request.formData();
+    const action = data.get('action')?.toString();
+    
+    if (action === 'update-password') {
+        const newPassword = data.get('new-password')?.toString();
+        const confirmPassword = data.get('confirm-password')?.toString();
+        
+        if (!newPassword || newPassword.length < 6) {
+            error = 'Password must be at least 6 characters';
+        } else if (newPassword !== confirmPassword) {
+            error = 'Passwords do not match';
+        } else {
+            const { error: updateError } = await supabase.auth.updateUser({
+                password: newPassword
+            });
+            
+            if (updateError) {
+                error = `Error updating password: ${updateError.message}`;
+            } else {
+                message = 'Password updated successfully';
+            }
+        }
+    }
+}
+---
+
+<MainLayout title="Edit Profile">
+    <AuthGuard>
+        <div class="profile-page">
+            <header class="page-header">
+                <h1>Edit Profile</h1>
+                <a href="/admin" class="btn-secondary">← Back to Dashboard</a>
+            </header>
+
+            {message && (
+                <div class="success-message">
+                    {message}
+                </div>
+            )}
+
+            {error && (
+                <div class="error-message">
+                    {error}
+                </div>
+            )}
+
+            <div class="profile-sections">
+                <!-- User Info Section -->
+                <section class="profile-section">
+                    <h2>Account Information</h2>
+                    <div class="info-card">
+                        <div class="info-row">
+                            <span class="info-label">Email</span>
+                            <span id="user-email-display" class="info-value">Loading...</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">User ID</span>
+                            <span id="user-id-display" class="info-value">Loading...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Change Password Section -->
+                <section class="profile-section">
+                    <h2>Change Password</h2>
+                    <form method="POST" class="password-form">
+                        <input type="hidden" name="action" value="update-password" />
+                        
+                        <div class="form-group">
+                            <label for="new-password">New Password</label>
+                            <input 
+                                type="password" 
+                                id="new-password" 
+                                name="new-password" 
+                                required 
+                                minlength="6"
+                                placeholder="Enter new password"
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm-password">Confirm Password</label>
+                            <input 
+                                type="password" 
+                                id="confirm-password" 
+                                name="confirm-password" 
+                                required 
+                                minlength="6"
+                                placeholder="Confirm new password"
+                            />
+                        </div>
+
+                        <button type="submit" class="btn-primary">Update Password</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </AuthGuard>
+</MainLayout>
+
+<script>
+    // Display user info from localStorage
+    const emailDisplay = document.getElementById('user-email-display');
+    const idDisplay = document.getElementById('user-id-display');
+    
+    const email = localStorage.getItem('user-email');
+    const userId = localStorage.getItem('user-id');
+    
+    if (email && emailDisplay) {
+        emailDisplay.textContent = email;
+    }
+    if (userId && idDisplay) {
+        idDisplay.textContent = userId;
+    }
+</script>
+
+<style>
+.profile-page {
+    padding: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.page-header h1 {
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.profile-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.profile-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.profile-section h2 {
+    color: #333;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+}
+
+.info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f9f9f9;
+    border-radius: 4px;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.info-value {
+    color: #333;
+    font-family: monospace;
+}
+
+.password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group input {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.btn-primary, .btn-secondary {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.success-message {
+    background: #d4edda;
+    color: #155724;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #c3e6cb;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    border: 1px solid #f5c6cb;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+</style>

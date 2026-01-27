@@ -1,0 +1,28 @@
+---
+import { supabase } from '../../../../lib/supabase';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect('/admin/blog');
+}
+
+if (Astro.request.method === 'POST') {
+    try {
+        const { error } = await supabase
+            .from('blog_posts')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            console.error('Error deleting blog post:', error);
+        }
+    } catch (err) {
+        console.error('Unexpected error deleting blog post:', err);
+    }
+}
+
+return Astro.redirect('/admin/blog');
+---

@@ -1,0 +1,485 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+export const prerender = false;
+
+let error = '';
+let formData = {
+    title: '',
+    slug: '',
+    date: '',
+    excerpt: '',
+    content: '',
+    thumbnail: ''
+};
+
+if (Astro.request.method === 'POST') {
+    const data = await Astro.request.formData();
+    
+    // Handle file upload
+    const thumbnailFile = data.get('thumbnail-file') as File;
+    let thumbnailUrl = data.get('thumbnail-url')?.toString() || '';
+    
+    if (thumbnailFile && thumbnailFile.size > 0) {
+        const fileExt = thumbnailFile.name.split('.').pop();
+        const fileName = `blog/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+        
+        const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('images')
+            .upload(fileName, thumbnailFile);
+        
+        if (uploadError) {
+            error = `Error uploading image: ${uploadError.message}`;
+        } else {
+            const { data: urlData } = supabase.storage.from('images').getPublicUrl(fileName);
+            thumbnailUrl = urlData.publicUrl;
+        }
+    }
+
+    formData = {
+        title: data.get('title')?.toString() || '',
+        slug: data.get('slug')?.toString() || '',
+        date: data.get('date')?.toString() || '',
+        excerpt: data.get('excerpt')?.toString() || '',
+        content: data.get('content')?.toString() || '',
+        thumbnail: thumbnailUrl
+    };
+
+    // Validate required fields
+    if (!error && (!formData.title || !formData.slug || !formData.date || !formData.excerpt || !formData.content)) {
+        error = 'All fields are required';
+    } else if (!error) {
+        try {
+            const { error: insertError } = await supabase
+                .from('blog_posts')
+                .insert([formData]);
+
+            if (insertError) {
+                error = `Error creating post: ${insertError.message}`;
+            } else {
+                return Astro.redirect('/admin/blog');
+            }
+        } catch (err) {
+            error = 'An unexpected error occurred';
+            console.error('Error creating blog post:', err);
+        }
+    }
+}
+---
+
+<AdminLayout title="Create New Blog Post">
+    <div class="create-post">
+        <header class="page-header">
+            <h1>Create New Blog Post</h1>
+            <a href="/admin/blog" class="btn-secondary">← Back to Posts</a>
+        </header>
+
+        <form method="post" class="post-form" enctype="multipart/form-data">
+            {error && (
+                <div class="error-message">
+                    {error}
+                </div>
+            )}
+
+            <div class="form-group">
+                <label for="title">Title *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value={formData.title}
+                    required
+                    placeholder="Enter blog post title"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="slug">Slug *</label>
+                <input
+                    type="text"
+                    id="slug"
+                    name="slug"
+                    value={formData.slug}
+                    required
+                    placeholder="url-friendly-slug"
+                />
+                <small>Used in the URL: /blog/your-slug-here</small>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Date *</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value={formData.date}
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="excerpt">Excerpt *</label>
+                <textarea
+                    id="excerpt"
+                    name="excerpt"
+                    rows="3"
+                    required
+                    placeholder="Brief description of the post"
+                    maxlength="300"
+                >{formData.excerpt}</textarea>
+                <small>Max 300 characters</small>
+            </div>
+
+            <div class="form-group">
+                <label for="thumbnail-file">Thumbnail Image</label>
+                <div class="image-upload-container">
+                    <input
+                        type="file"
+                        id="thumbnail-file"
+                        name="thumbnail-file"
+                        accept="image/*"
+                        class="file-input"
+                    />
+                    <div class="file-upload-box" id="upload-box">
+                        <span class="upload-icon">📁</span>
+                        <span class="upload-text">Click to upload or drag image here</span>
+                        <span class="upload-hint">PNG, JPG, GIF up to 5MB</span>
+                    </div>
+                    <div id="preview-container" style="display: none;">
+                        <img id="image-preview" src="" alt="Preview" />
+                        <button type="button" id="remove-image" class="btn-remove">✕ Remove</button>
+                    </div>
+                </div>
+                <div class="or-divider">
+                    <span>OR</span>
+                </div>
+                <input
+                    type="url"
+                    id="thumbnail-url"
+                    name="thumbnail-url"
+                    value={formData.thumbnail}
+                    placeholder="Enter image URL instead"
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="content">Content *</label>
+                <div id="editor-container">
+                    <textarea
+                        id="content"
+                        name="content"
+                        rows="15"
+                        required
+                        placeholder="Write your blog post content here..."
+                    >{formData.content}</textarea>
+                </div>
+                <small>Use the toolbar to format your content</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Create Post</button>
+                <a href="/admin/blog" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</AdminLayout>
+
+<style>
+.create-post {
+    padding: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.page-header h1 {
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #f5c6cb;
+}
+
+.post-form {
+    background: white;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eee;
+}
+
+@media (max-width: 768px) {
+    .create-post {
+        padding: 1rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .post-form {
+        padding: 1.5rem;
+    }
+}
+
+/* Image Upload Styles */
+.image-upload-container {
+    position: relative;
+}
+
+.file-input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.file-upload-box {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    background: #fafafa;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.file-upload-box:hover {
+    border-color: var(--primary-color);
+    background: #f0f4ff;
+}
+
+.upload-icon {
+    font-size: 2rem;
+}
+
+.upload-text {
+    color: #333;
+    font-weight: 500;
+}
+
+.upload-hint {
+    color: #888;
+    font-size: 0.85rem;
+}
+
+#preview-container {
+    position: relative;
+    margin-top: 1rem;
+}
+
+#image-preview {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.btn-remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.btn-remove:hover {
+    background: #dc2626;
+}
+
+.or-divider {
+    text-align: center;
+    margin: 1rem 0;
+    position: relative;
+}
+
+.or-divider span {
+    background: white;
+    padding: 0 1rem;
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.or-divider::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: #ddd;
+    z-index: -1;
+}
+</style>
+
+<script>
+    // Auto-generate slug from title
+    document.getElementById('title')?.addEventListener('input', function() {
+        const title = this.value;
+        const slug = title
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .trim('-');
+        document.getElementById('slug').value = slug;
+    });
+
+    // Image preview functionality
+    const fileInput = document.getElementById('thumbnail-file');
+    const uploadBox = document.getElementById('upload-box');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    const removeBtn = document.getElementById('remove-image');
+    const urlInput = document.getElementById('thumbnail-url');
+
+    fileInput?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                uploadBox.style.display = 'none';
+                previewContainer.style.display = 'block';
+                urlInput.value = ''; // Clear URL input
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    removeBtn?.addEventListener('click', function() {
+        fileInput.value = '';
+        imagePreview.src = '';
+        uploadBox.style.display = 'flex';
+        previewContainer.style.display = 'none';
+    });
+</script>
+
+<!-- TinyMCE Rich Text Editor -->
+<script src="https://cdn.tiny.cloud/1/d4yft2se71xr3ldt4p81x7pgur26isoq14eqzywvvgd22sfp/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+    tinymce.init({
+        selector: '#content',
+        height: 400,
+        menubar: false,
+        plugins: [
+            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+            'insertdatetime', 'media', 'table', 'help', 'wordcount'
+        ],
+        toolbar: 'undo redo | blocks | ' +
+            'bold italic backcolor | alignleft aligncenter ' +
+            'alignright alignjustify | bullist numlist outdent indent | ' +
+            'removeformat | link image | code | help',
+        content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.6; }',
+        skin: 'oxide',
+        promotion: false
+    });
+</script>

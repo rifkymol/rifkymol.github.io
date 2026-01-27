@@ -1,4 +1,15 @@
 /* Reset & Base Styles */
+:root {
+    --primary-color: #667eea;
+    --primary-dark: #5a67d8;
+    --secondary-color: #6c757d;
+    --danger-color: #dc3545;
+    --success-color: #28a745;
+    --bg-color: #F9F6EE;
+    --text-color: #333;
+    --text-muted: #666;
+}
+
 * {
     margin: 0;
     padding: 0;

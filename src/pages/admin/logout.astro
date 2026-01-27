@@ -1,0 +1,35 @@
+---
+import { supabase } from '../../lib/supabase';
+
+export const prerender = false;
+
+if (Astro.request.method === 'POST') {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        console.error('Logout error:', error);
+    }
+
+    // Redirect to login page with logout message
+    return Astro.redirect('/admin/login?message=You have been logged out successfully.');
+}
+
+// If not POST, redirect to login
+return Astro.redirect('/admin/login');
+---
+
+<html>
+<head>
+    <title>Logging out...</title>
+    <script>
+        // Clear localStorage on client side
+        localStorage.removeItem('auth-token');
+        localStorage.removeItem('user-id');
+        localStorage.removeItem('user-email');
+        console.log('Cleared auth tokens from localStorage');
+    </script>
+</head>
+<body>
+    <p>Logging you out...</p>
+</body>
+</html>

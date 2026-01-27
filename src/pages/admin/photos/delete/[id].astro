@@ -1,0 +1,28 @@
+---
+import { supabase } from '../../../../lib/supabase';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect('/admin/photos');
+}
+
+if (Astro.request.method === 'POST') {
+    try {
+        const { error } = await supabase
+            .from('gallery')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            console.error('Error deleting photo:', error);
+        }
+    } catch (err) {
+        console.error('Unexpected error deleting photo:', err);
+    }
+}
+
+return Astro.redirect('/admin/photos');
+---

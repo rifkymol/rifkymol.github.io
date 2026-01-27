@@ -1,4 +1,10 @@
-# Learning Python in 2026
+---
+title: Learning Python in 2024
+date: 2024-01-20
+excerpt: Python continues to be one of the most popular and versatile programming languages. Here's my journey learning Python and building cool projects.
+---
+
+# Learning Python in 2024
 
 Python continues to be one of the most popular and versatile programming languages. Here's my journey learning Python and building cool projects.
 

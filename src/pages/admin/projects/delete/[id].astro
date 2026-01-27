@@ -1,0 +1,28 @@
+---
+import { supabase } from '../../../../lib/supabase';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+
+if (!id) {
+    return Astro.redirect('/admin/projects');
+}
+
+if (Astro.request.method === 'POST') {
+    try {
+        const { error } = await supabase
+            .from('projects')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            console.error('Error deleting project:', error);
+        }
+    } catch (err) {
+        console.error('Unexpected error deleting project:', err);
+    }
+}
+
+return Astro.redirect('/admin/projects');
+---

@@ -1,0 +1,37 @@
+---
+// This component checks if user is authenticated
+// If not, it renders nothing and the page script will redirect
+// This is a workaround to avoid SSR middleware issues
+
+interface Props {
+  children?: any;
+}
+
+// Note: Actual auth check happens in client-side script
+---
+
+<div id="auth-guard">
+  <slot />
+</div>
+
+<script>
+  // Check if user is authenticated
+  const checkAuth = () => {
+    const token = localStorage.getItem('auth-token');
+    const userId = localStorage.getItem('user-id');
+    
+    if (!token || !userId) {
+      // Redirect to login if not authenticated
+      window.location.href = '/admin/login?message=Please login to access the dashboard';
+      return false;
+    }
+    return true;
+  };
+
+  // Run check on page load
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkAuth);
+  } else {
+    checkAuth();
+  }
+</script>
